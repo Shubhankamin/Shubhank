@@ -38,6 +38,7 @@
           data-aos="fade-up"
           :data-aos-delay="index * 100"
           data-aos-duration="1000"
+           :data-project-name="item.title"
         >
           <!-- IMAGE -->
           <v-img
@@ -91,6 +92,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 class="project-link"
+                @click="trackProjectDemo(item.title)"
               >
                 <span>VIEW PROJECT</span>
 
@@ -106,6 +108,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 class="project-link"
+                @click="trackProjectGithub(item.title)"
               >
                 <span>VIEW ON GITHUB</span>
 
@@ -135,7 +138,12 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { onMounted, onBeforeUnmount } from "vue";
+
+const { trackProjectView, trackProjectDemo, trackProjectGithub } =
+  useAnalytics();
+
 const projects = [
   {
     src: "/images/project-1.png",
@@ -197,7 +205,7 @@ const projects = [
   },
 ];
 
-const getCardClass = (index) => {
+const getCardClass = (index: number) => {
   const classes = [
     "card-large",
     "card-medium",
@@ -208,6 +216,47 @@ const getCardClass = (index) => {
 
   return classes[index] || "card-medium";
 };
+
+
+let projectObserver: IntersectionObserver | null = null;
+
+onMounted(() => {
+  const cards = document.querySelectorAll(".project-card");
+
+  const viewedProjects = new Set<string>();
+
+  projectObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+
+        const projectName = entry.target.getAttribute("data-project-name");
+
+        if (!projectName || viewedProjects.has(projectName)) return;
+
+        viewedProjects.add(projectName);
+
+        console.log("Analytics project viewed:", projectName);
+
+        trackProjectView(projectName);
+      });
+    },
+    {
+      threshold: 0.1,
+    },
+  );
+
+  cards.forEach((card) => {
+    projectObserver?.observe(card);
+  });
+});
+
+
+
+onBeforeUnmount(() => {
+  projectObserver?.disconnect();
+  projectObserver = null;
+});
 </script>
 
 <style scoped>

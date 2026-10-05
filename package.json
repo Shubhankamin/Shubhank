@@ -23,6 +23,7 @@
     "nodemailer": "^6.9.14",
     "nuxt": "^3.12.4",
     "nuxt-aos": "^1.2.5",
+    "nuxt-gtag": "^4.1.0",
     "nuxt-mail": "^5.0.1",
     "nuxt-simple-sitemap": "^4.4.1",
     "swiper": "^12.2.0",

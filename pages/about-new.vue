@@ -356,7 +356,7 @@
 import { onMounted, ref } from "vue";
 import { useScrollAurora } from "~/composables/useScrollAurora";
 import { useMouseFollower } from "~/composables/useMouseFollower";
-
+const { trackResumeDownload } = useAnalytics();
 useScrollAurora();
 useMouseFollower();
 
@@ -369,6 +369,7 @@ onMounted(() => {
 });
 
 const downloadResume = () => {
+  trackResumeDownload();
   const link = document.createElement("a");
 
   link.href = "/files/ShubhankAmin_251090700127.pdf";
