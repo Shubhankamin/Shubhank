@@ -166,6 +166,8 @@
 <script setup>
 const drawer = ref(false);
 
+const { trackResumeDownload } = useAnalytics();
+
 const mobileItems = [
   { label: "Home", to: "/" },
   { label: "Work", to: "/#work" },
@@ -177,15 +179,19 @@ const mobileItems = [
 const toggleDrawer = () => {
   drawer.value = !drawer.value;
 };
+
 const closeMenu = () => {
   drawer.value = false;
 };
 
 const downloadPDF = () => {
+  trackResumeDownload();
+
   const link = document.createElement("a");
-  link.href = "/files/ShubhankAmin_251090700127.pdf"; // Replace with your actual PDF file path
-  link.download = "Shubhank's Resume.pdf"; // Set the filename for the download
+  link.href = "/files/ShubhankAmin_251090700127.pdf";
+  link.download = "Shubhank's Resume.pdf";
   link.click();
+
   closeMenu();
 };
 
@@ -198,7 +204,9 @@ watch(drawer, (val) => {
 
 // Close on Escape
 const onKey = (e) => e.key === "Escape" && closeMenu();
+
 onMounted(() => window.addEventListener("keydown", onKey));
+
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKey);
   document.documentElement.style.overflow = "";
@@ -206,10 +214,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* =====================================================
-   DESKTOP STYLES (unchanged)
-===================================================== */
-
 .bg {
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.04);
@@ -1007,7 +1011,7 @@ onBeforeUnmount(() => {
 
   .mnav-link-text {
     /* font-size: clamp(3rem, 17vw, 4.5rem); */
-    font-size:20px !important;
+    font-size: 20px !important;
   }
 }
 

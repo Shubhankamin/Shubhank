@@ -44,35 +44,43 @@
       <span class="particle particle-3"></span>
     </div>
     <!-- <Nav /> -->
-     <NewNav />
+    <NewNav />
     <div class="d-none d-md-block" id="reveal">
       <Reveal />
     </div>
 
-    <section id="hero" class="reveal-section">
+    <section id="hero" class="reveal-section" data-analytics-section="hero">
       <!-- <Hero class="mt-10 mt-md-0" /> -->
       <HeroNew class="mt-10 mt-md-0" />
       <!-- <New_Hero_1 class="mt-10 mt-md-0" /> -->
     </section>
 
-    <section id="work" class="reveal-section">
+    <section id="work" class="reveal-section" data-analytics-section="work">
       <!-- <Projects /> -->
       <Projects-2 />
     </section>
 
-    <section id="specialize" class="reveal-section">
+    <section
+      id="specialize"
+      class="reveal-section"
+      data-analytics-section="specialize"
+    >
       <SpecializeNew />
     </section>
 
-    <section id="skills" class="reveal-section">
+    <section id="skills" class="reveal-section" data-analytics-section="skills">
       <Skills />
     </section>
 
-    <section id="about" class="reveal-section">
+    <section id="about" class="reveal-section" data-analytics-section="about">
       <About />
     </section>
 
-    <section id="connect" class="reveal-section">
+    <section
+      id="connect"
+      class="reveal-section"
+      data-analytics-section="connect"
+    >
       <Connect />
     </section>
 
@@ -80,7 +88,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 useHead({
   title: "Shubank | Front-end Developer (Nuxt 3, Vue 3)",
   meta: [
@@ -104,32 +112,88 @@ useHead({
       property: "og:image",
       content: "https://shubhankportfolio.netlify.app/logo.png",
     },
-    { property: "og:url", content: "https://shubhankportfolio.netlify.app" },
+    {
+      property: "og:url",
+      content: "https://shubhankportfolio.netlify.app",
+    },
   ],
 });
 
-import { onMounted, ref } from "vue";
+import { nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useScrollAurora } from "~/composables/useScrollAurora";
 import { useMouseFollower } from "~/composables/useMouseFollower";
 import Reveal from "~/components/Reveal.vue";
 import ResumeAI from "~/components/ResumeAI.vue";
+
 useScrollAurora();
 useMouseFollower();
 
+const { trackSectionView } = useAnalytics();
+
 const loading = ref(true);
+
+let sectionObserver: IntersectionObserver | null = null;
+
+const setupSectionAnalytics = async () => {
+  await nextTick();
+
+  const sections = document.querySelectorAll("[data-analytics-section]");
+
+  console.log("Analytics sections found:", sections.length);
+
+  if (!sections.length) return;
+
+  const viewedSections = new Set<string>();
+
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+
+        const section = entry.target.getAttribute("data-analytics-section");
+
+        if (!section || viewedSections.has(section)) return;
+
+        viewedSections.add(section);
+
+        console.log("Analytics section viewed:", section);
+
+        trackSectionView(section);
+      });
+    },
+    {
+      threshold: 0.1,
+      rootMargin: "0px 0px -10% 0px",
+    },
+  );
+  sections.forEach((section) => {
+    sectionObserver?.observe(section);
+  });
+};
 
 onMounted(() => {
   const img = new Image();
+
   img.src = "/images/meteor.png";
 
   img.onload = () => {
     loading.value = false;
   };
 
-  // Fallback: If image takes too long, hide loader after 5s
   setTimeout(() => {
     loading.value = false;
   }, 5000);
+});
+
+watch(loading, async (isLoading) => {
+  if (!isLoading) {
+    await setupSectionAnalytics();
+  }
+});
+
+onBeforeUnmount(() => {
+  sectionObserver?.disconnect();
+  sectionObserver = null;
 });
 </script>
 
