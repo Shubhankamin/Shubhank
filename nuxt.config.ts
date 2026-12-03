@@ -1,12 +1,26 @@
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 
 export default defineNuxtConfig({
+  site: {
+    url: "https://shubhankportfolio.netlify.app",
+    name: "Shubhank Amin Portfolio",
+  },
+
   app: {
     head: {
+      title: "Shubhank Amin | Front-End Developer | Vue & Nuxt",
+      htmlAttrs: {
+        lang: "en",
+      },
       meta: [
         {
+          name: "description",
+          content:
+            "Explore Shubhank Amin's portfolio featuring web development projects, modern UI development, Vue.js, Nuxt 3, React, and full-stack applications.",
+        },
+        {
           name: "google-site-verification",
-          content: "flbEJ5ZyRz1oaec5BneWOlw_BC3lUiK64w133NMAzDo",
+          content: "YOUR_EXISTING_VERIFICATION_CODE",
         },
       ],
     },
