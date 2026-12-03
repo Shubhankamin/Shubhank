@@ -31,7 +31,7 @@
               skills, and taking on creative challenges.
             </p>
 
-            <NuxtLink to="/about-new" class="about-peek">
+            <NuxtLink to="/about" class="about-peek">
               <span class="peek-line"></span>
 
               <span class="peek-text"> THERE'S MORE </span>

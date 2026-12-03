@@ -20,7 +20,9 @@ export default defineNuxtConfig({
 
   modules: ["nuxt-aos", "nuxt-simple-sitemap", "@nuxtjs/robots", "nuxt-gtag"],
 
-  sitemap: {},
+  sitemap: {
+    exclude: ["/about-old", "/dummy"],
+  },
 
   vite: {
     vue: {
