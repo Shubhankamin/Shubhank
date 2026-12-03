@@ -365,7 +365,7 @@ useSeoMeta({
   ogTitle: "About Shubhank Amin",
   ogDescription:
     "Discover my development journey, technical expertise, professional experience, and passion for building modern web applications.",
-  ogImage: "https://shubhankportfolio.netlify.app/logo.png",
+  ogImage: "https://shubhankportfolio.netlify.app/images/og-image.png",
   ogUrl: "https://shubhankportfolio.netlify.app/about",
   ogType: "profile",
 

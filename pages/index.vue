@@ -80,7 +80,7 @@ useSeoMeta({
   ogTitle: "Shubhank Amin | Front-End Developer",
   ogDescription:
     "Explore my portfolio, projects, technical skills, and experience in building modern web applications using Vue, Nuxt, React, and more.",
-  ogImage: "https://shubhankportfolio.netlify.app/logo.png",
+  ogImage: "https://shubhankportfolio.netlify.app/images/og-image.png",
   ogUrl: "https://shubhankportfolio.netlify.app/",
   ogType: "website",
 
@@ -88,7 +88,7 @@ useSeoMeta({
   twitterTitle: "Shubhank Amin | Front-End Developer",
   twitterDescription:
     "Front-End Developer specializing in Vue.js, Nuxt 3, React, and modern web development.",
-  twitterImage: "https://shubhankportfolio.netlify.app/logo.png",
+  twitterImage: "https://shubhankportfolio.netlify.app/images/og-image.png",
 });
 
 useHead({
