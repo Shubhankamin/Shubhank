@@ -1,33 +1,9 @@
 <template>
-  <!-- <div class="fullscreen-container" v-if="loading">
-    <div class="loader">
-      <div class="box box-1">
-        <div class="side-left"></div>
-        <div class="side-right"></div>
-        <div class="side-top"></div>
-      </div>
-      <div class="box box-2">
-        <div class="side-left"></div>
-        <div class="side-right"></div>
-        <div class="side-top"></div>
-      </div>
-      <div class="box box-3">
-        <div class="side-left"></div>
-        <div class="side-right"></div>
-        <div class="side-top"></div>
-      </div>
-      <div class="box box-4">
-        <div class="side-left"></div>
-        <div class="side-right"></div>
-        <div class="side-top"></div>
-      </div>
-    </div>
-  </div> -->
-
+  <!-- Intro loader: displayed above the portfolio -->
   <div v-if="loading" class="intro-loader">
-    <h1 class="intro-title">Welcome to My Portfolio</h1>
+    <h2 class="intro-title">Welcome to My Portfolio</h2>
 
-    <h2 class="intro-name">Shubhank Amin</h2>
+    <h3 class="intro-name">Shubhank Amin</h3>
 
     <p class="intro-text">Front-End Developer • Vue • Nuxt • React Native</p>
 
@@ -36,27 +12,26 @@
     </div>
   </div>
 
-  <div v-else class="main">
+  <!-- Portfolio is ALWAYS rendered -->
+  <div class="main">
     <div class="mouse-follower">
       <div class="energy-ring"></div>
       <span class="particle particle-1"></span>
       <span class="particle particle-2"></span>
       <span class="particle particle-3"></span>
     </div>
-    <!-- <Nav /> -->
+
     <NewNav />
+
     <div class="d-none d-md-block" id="reveal">
       <Reveal />
     </div>
 
     <section id="hero" class="reveal-section" data-analytics-section="hero">
-      <!-- <Hero class="mt-10 mt-md-0" /> -->
       <HeroNew class="mt-10 mt-md-0" />
-      <!-- <New_Hero_1 class="mt-10 mt-md-0" /> -->
     </section>
 
     <section id="work" class="reveal-section" data-analytics-section="work">
-      <!-- <Projects /> -->
       <Projects-2 />
     </section>
 
@@ -89,45 +64,63 @@
 </template>
 
 <script setup lang="ts">
-useHead({
-  title: "Shubank | Front-end Developer (Nuxt 3, Vue 3)",
-  meta: [
-    {
-      name: "description",
-      content:
-        "Front-end developer skilled in Nuxt 3, Vue 3, Vuetify, and UI development. 1 year of experience building websites, PWAs, e-commerce, and custom dashboards.",
-    },
-    {
-      name: "keywords",
-      content:
-        "Shubank, front-end developer, Nuxt developer, Vue developer, portfolio, Udupi developer, India developer",
-    },
-    { property: "og:title", content: "Shubank | Front-end Developer" },
-    {
-      property: "og:description",
-      content:
-        "Portfolio of Shubank, a front-end developer specializing in Nuxt 3, Vue 3, and modern UI development.",
-    },
-    {
-      property: "og:image",
-      content: "https://shubhankportfolio.netlify.app/logo.png",
-    },
-    {
-      property: "og:url",
-      content: "https://shubhankportfolio.netlify.app",
-    },
-    {
-      name:"google-site-verification",
-      content:"flbEJ5ZyRz1oaec5BneWOlw_BC3lUiK64w133NMAzDo"
-    }
-  ],
-});
+import { nextTick, onMounted, onBeforeUnmount, ref } from "vue";
 
-import { nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useScrollAurora } from "~/composables/useScrollAurora";
 import { useMouseFollower } from "~/composables/useMouseFollower";
 import Reveal from "~/components/Reveal.vue";
 import ResumeAI from "~/components/ResumeAI.vue";
+
+// SEO metadata
+useSeoMeta({
+  title: "Shubhank Amin | Front-End Developer | Vue & Nuxt",
+  description:
+    "Explore Shubhank Amin's portfolio featuring web development projects, modern UI development, Vue.js, Nuxt 3, React, and full-stack applications.",
+
+  ogTitle: "Shubhank Amin | Front-End Developer",
+  ogDescription:
+    "Explore my portfolio, projects, technical skills, and experience in building modern web applications using Vue, Nuxt, React, and more.",
+  ogImage: "https://shubhankportfolio.netlify.app/logo.png",
+  ogUrl: "https://shubhankportfolio.netlify.app/",
+  ogType: "website",
+
+  twitterCard: "summary_large_image",
+  twitterTitle: "Shubhank Amin | Front-End Developer",
+  twitterDescription:
+    "Front-End Developer specializing in Vue.js, Nuxt 3, React, and modern web development.",
+  twitterImage: "https://shubhankportfolio.netlify.app/logo.png",
+});
+
+useHead({
+  link: [
+    {
+      rel: "canonical",
+      href: "https://shubhankportfolio.netlify.app/",
+    },
+  ],
+
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: "Shubhank Amin",
+        url: "https://shubhankportfolio.netlify.app/",
+        jobTitle: "Front-End Developer",
+        knowsAbout: [
+          "Vue.js",
+          "Nuxt 3",
+          "React",
+          "JavaScript",
+          "TypeScript",
+          "Web Development",
+          "Frontend Development",
+        ],
+      }),
+    },
+  ],
+});
 
 useScrollAurora();
 useMouseFollower();
@@ -137,13 +130,12 @@ const { trackSectionView } = useAnalytics();
 const loading = ref(true);
 
 let sectionObserver: IntersectionObserver | null = null;
+let loadingTimeout: ReturnType<typeof setTimeout> | undefined;
 
 const setupSectionAnalytics = async () => {
   await nextTick();
 
   const sections = document.querySelectorAll("[data-analytics-section]");
-
-  console.log("Analytics sections found:", sections.length);
 
   if (!sections.length) return;
 
@@ -159,9 +151,6 @@ const setupSectionAnalytics = async () => {
         if (!section || viewedSections.has(section)) return;
 
         viewedSections.add(section);
-
-        console.log("Analytics section viewed:", section);
-
         trackSectionView(section);
       });
     },
@@ -170,34 +159,40 @@ const setupSectionAnalytics = async () => {
       rootMargin: "0px 0px -10% 0px",
     },
   );
+
   sections.forEach((section) => {
     sectionObserver?.observe(section);
   });
 };
 
-onMounted(() => {
-  const img = new Image();
+onMounted(async () => {
+  // Set up analytics immediately because the portfolio is already rendered.
+  await setupSectionAnalytics();
 
+  const img = new Image();
   img.src = "/images/meteor.png";
+
+  // Keep the existing maximum 5-second loading duration.
+  loadingTimeout = setTimeout(() => {
+    loading.value = false;
+  }, 5000);
 
   img.onload = () => {
     loading.value = false;
+
+    if (loadingTimeout) {
+      clearTimeout(loadingTimeout);
+    }
   };
-
-  setTimeout(() => {
-    loading.value = false;
-  }, 5000);
-});
-
-watch(loading, async (isLoading) => {
-  if (!isLoading) {
-    await setupSectionAnalytics();
-  }
 });
 
 onBeforeUnmount(() => {
   sectionObserver?.disconnect();
   sectionObserver = null;
+
+  if (loadingTimeout) {
+    clearTimeout(loadingTimeout);
+  }
 });
 </script>
 
@@ -577,17 +572,18 @@ onBeforeUnmount(() => {
     opacity: 0;
   }
 }
-
 .intro-loader {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100vh;
   background: #030712;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 16px;
-  z-index: 9999;
+  z-index: 99999;
 }
 
 .intro-title {

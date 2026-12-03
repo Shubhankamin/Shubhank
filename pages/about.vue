@@ -1,5 +1,5 @@
 <template>
-  <div class="fullscreen-container" v-if="loading">
+  <div v-if="loading" class="fullscreen-container">
     <div class="loader">
       <div class="box box-1">
         <div class="side-left"></div>
@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  <div class="main" v-else>
+  <div class="main">
     <!-- Mouse follower -->
     <div class="mouse-follower">
       <div class="energy-ring"></div>
@@ -38,7 +38,7 @@
     </div>
 
     <!-- <Nav /> -->
-     <NewNav />
+    <NewNav />
 
     <v-container fluid class="about-container px-5 px-md-15">
       <!-- =========================================
@@ -352,29 +352,62 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useScrollAurora } from "~/composables/useScrollAurora";
 import { useMouseFollower } from "~/composables/useMouseFollower";
+
+useSeoMeta({
+  title: "About Shubhank Amin | Front-End Developer",
+  description:
+    "Learn about Shubhank Amin, a Front-End Developer experienced in Vue.js, Nuxt 3, React, and modern web development. Explore his journey, skills, and professional experience.",
+
+  ogTitle: "About Shubhank Amin",
+  ogDescription:
+    "Discover my development journey, technical expertise, professional experience, and passion for building modern web applications.",
+  ogImage: "https://shubhankportfolio.netlify.app/logo.png",
+  ogUrl: "https://shubhankportfolio.netlify.app/about",
+  ogType: "profile",
+
+  twitterCard: "summary_large_image",
+});
+
+useHead({
+  link: [
+    {
+      rel: "canonical",
+      href: "https://shubhankportfolio.netlify.app/about",
+    },
+  ],
+});
+
 const { trackResumeDownload } = useAnalytics();
+
 useScrollAurora();
 useMouseFollower();
 
 const loading = ref(true);
 
+let loadingTimeout: ReturnType<typeof setTimeout> | undefined;
+
 onMounted(() => {
-  setTimeout(() => {
+  loadingTimeout = setTimeout(() => {
     loading.value = false;
   }, 1500);
 });
 
+onBeforeUnmount(() => {
+  if (loadingTimeout) {
+    clearTimeout(loadingTimeout);
+  }
+});
+
 const downloadResume = () => {
   trackResumeDownload();
-  const link = document.createElement("a");
 
+  const link = document.createElement("a");
   link.href = "/files/ShubhankAmin_251090700127.pdf";
   link.download = "Shubhank's Resume.pdf";
-
   link.click();
 };
 </script>
