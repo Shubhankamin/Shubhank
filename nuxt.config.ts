@@ -1,6 +1,17 @@
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 
 export default defineNuxtConfig({
+  app: {
+    head: {
+      meta: [
+        {
+          name: "google-site-verification",
+          content: "flbEJ5ZyRz1oaec5BneWOlw_BC3lUiK64w133NMAzDo",
+        },
+      ],
+    },
+  },
+
   css: ["vuetify/styles", "@/assets/css/style.css"],
 
   build: {
