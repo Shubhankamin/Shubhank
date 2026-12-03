@@ -116,6 +116,10 @@ useHead({
       property: "og:url",
       content: "https://shubhankportfolio.netlify.app",
     },
+    {
+      name:"google-site-verification",
+      content:"flbEJ5ZyRz1oaec5BneWOlw_BC3lUiK64w133NMAzDo"
+    }
   ],
 });
 
