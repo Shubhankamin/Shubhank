@@ -1,0 +1,54 @@
+
+# Shubhank Amin - Front-End Developer Portfolio
+
+> Official portfolio of Shubhank Amin, a Front-End Developer and Master of Computer Applications (MCA) student at MIT Manipal, India. Specializes in Vue.js, Nuxt 3, JavaScript, modern frontend architecture, responsive web applications, and full-stack development.
+
+## About
+
+Shubhank Amin is a developer focused on building modern, responsive and user-friendly digital experiences.
+
+His experience includes production web applications, e-commerce platforms, administrative dashboards, API integrations and mobile application development.
+
+- Education: Master of Computer Applications (MCA), MIT Manipal.
+- Previous education: Bachelor of Computer Applications (BCA), MGM College, Mangalore University.
+- Professional experience: Front-End Developer, Full-Stack Developer and Web Development Intern.
+- Location context: India.
+
+## Main Pages
+
+- [Portfolio Homepage](https://shubhankportfolio.netlify.app/): Main portfolio, introduction, selected projects, technical skills, specialization and contact information.
+- [About Shubhank Amin](https://shubhankportfolio.netlify.app/about): Personal introduction, professional background, development approach, experience and education.
+
+## Technical Skills
+
+Technologies and tools featured in the portfolio:
+
+- Frontend: Vue 3, Nuxt 3, JavaScript, TypeScript, Vuetify.
+- Mobile development: React Native, FlutterFlow.
+- Backend and services: Firebase, Supabase, REST APIs.
+- Programming languages: Java, C++.
+- Design tools: Figma, Canva.
+
+## Selected Projects
+
+- [Phoenix Academy Website](https://pheonixacademy.in/): Full-stack education platform with client and admin experiences, built using Nuxt 3, Vue 3 and Supabase.
+- [Interactive Birthday Experience](https://mymadamji.netlify.app/): Interactive frontend experience featuring animation and visual storytelling.
+- [AgriMart E-commerce](https://agrimaart.netlify.app/): E-commerce platform connecting farmers and customers.
+- [Lost & Found Portal](https://lostorfound.netlify.app/): College platform for reporting, managing and claiming lost items.
+- [Lost & Found Admin](https://github.com/Shubhankamin/Find-Admin): Administrative dashboard for managing listings, users and verification.
+
+## Professional Profiles
+
+- [GitHub](https://github.com/Shubhankamin): Source code, repositories and development projects.
+- [LinkedIn](https://www.linkedin.com/in/shubhank-amin-a7b231225/): Professional profile and career information.
+
+## Contact
+
+- Email: aminshubhank@gmail.com
+- Portfolio: https://shubhankportfolio.netlify.app/
+
+## Optional
+
+- [Phoenix Academy GitHub Repository](https://github.com/Shubhankamin/Pheonix)
+- [AgriMart GitHub Repository](https://github.com/Shubhankamin/Agri_Mart)
+- [Lost & Found GitHub Repository](https://github.com/Shubhankamin/Find)
