@@ -119,13 +119,16 @@
            IMAGE + PROFILE
       ========================================== -->
 
-      <section
-        class="profile-section d-none d-md-flex"
-        data-aos="fade-up"
-        data-aos-duration="1200"
-      >
-        <!-- <div class="profile-image" data-aos="fade-up" data-aos-duration="1200"> -->
-        <v-img src="/images/me/me_8.jpeg" alt="Shubhank Amin" loading="lazy" />
+      <section class="profile-section d-none d-md-flex">
+        <!-- AOS on the image itself (not the whole section) so it doesn't
+             nest with the delayed animation on .profile-copy below -->
+        <v-img
+          src="/images/me/me_8.jpeg"
+          alt="Shubhank Amin"
+          loading="lazy"
+          data-aos="fade-up"
+          data-aos-duration="1200"
+        />
 
         <!-- <div class="image-label">
           <span>SHUBHANK AMIN</span>
@@ -353,7 +356,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useScrollAurora } from "~/composables/useScrollAurora";
 import { useMouseFollower } from "~/composables/useMouseFollower";
 
@@ -387,10 +390,46 @@ useScrollAurora();
 useMouseFollower();
 
 const loading = ref(true);
+const { $refreshHardAos } = useNuxtApp();
 
 let loadingTimeout: ReturnType<typeof setTimeout> | undefined;
 
+// While the loader overlay is up, AOS has already animated the elements
+// in the first screen underneath it, so the visitor would never see
+// them animate. Reset those and let AOS play them as the loader leaves.
+const replayVisibleAnimations = () => {
+  document
+    .querySelectorAll<HTMLElement>(".main [data-aos].aos-animate")
+    .forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.remove("aos-animate");
+      }
+    });
+
+  // two frames so the browser paints the reset state before re-animating
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => ($refreshHardAos as () => void)?.()),
+  );
+};
+
+const setScrollLock = (locked: boolean) => {
+  document.documentElement.style.overflow = locked ? "hidden" : "";
+};
+
+watch(loading, async (isLoading) => {
+  setScrollLock(isLoading);
+
+  if (!isLoading) {
+    await nextTick();
+    replayVisibleAnimations();
+  }
+});
+
 onMounted(() => {
+  setScrollLock(true);
+  window.scrollTo(0, 0);
+
   loadingTimeout = setTimeout(() => {
     loading.value = false;
   }, 1500);
@@ -400,6 +439,7 @@ onBeforeUnmount(() => {
   if (loadingTimeout) {
     clearTimeout(loadingTimeout);
   }
+  setScrollLock(false);
 });
 
 const downloadResume = () => {
@@ -1106,6 +1146,13 @@ const downloadResume = () => {
 ========================================= */
 
 .fullscreen-container {
+  /* Overlay on top of the page instead of pushing it down: otherwise
+     the whole page shifts up by one screen when the loader is removed
+     and every AOS trigger point is off by 100vh. */
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+
   display: flex;
   justify-content: center;
   align-items: center;

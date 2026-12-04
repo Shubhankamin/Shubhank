@@ -34,6 +34,12 @@ export default defineNuxtConfig({
 
   modules: ["nuxt-aos", "nuxt-simple-sitemap", "@nuxtjs/robots", "nuxt-gtag"],
 
+  aos: {
+    // animate each element once; don't fade out again when scrolling up
+    once: true,
+    offset: 60,
+  },
+
   sitemap: {
     exclude: ["/about-old", "/dummy"],
   },
