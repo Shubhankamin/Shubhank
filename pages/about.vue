@@ -352,6 +352,8 @@
         <Connect />
       </section>
     </v-container>
+
+    <ResumeAI />
   </div>
 </template>
 
