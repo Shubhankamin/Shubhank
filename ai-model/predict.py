@@ -1,203 +1,181 @@
-import json
+"""
+Hybrid intent ranking.
+
+Three independent signals are combined, because each fails in
+different ways on a small dataset:
+
+  1. classifier  - logistic regression probability (generalises)
+  2. similarity  - cosine similarity to the closest training example
+                   (precise when a question resembles a known one)
+  3. keywords    - domain terms from lexicon.py ("amdox", "linkedin",
+                   "mca"), which work even for one-word questions
+
+Out-of-domain questions are rejected when none of the signals is
+convincing.
+"""
+
 import pickle
-import numpy as np
+import re
+
+from sklearn.metrics.pairwise import cosine_similarity
+
+from lexicon import INTENT_KEYWORDS
+from nlp import normalize
+
+
+with open("model/intent_model.pkl", "rb") as file:
+    _bundle = pickle.load(file)
+
+_pipeline = _bundle["pipeline"]
+_features = _pipeline.named_steps["features"]
+_classes = list(_pipeline.classes_)
+_vocabulary = _bundle["vocabulary"]
+_pattern_matrix = _bundle["pattern_matrix"]
+_pattern_labels = _bundle["pattern_labels"]
+
+
+_KEYWORD_RES = {
+    intent: [
+        (re.compile(rf"\b{re.escape(keyword)}\b"), weight)
+        for keyword, weight in keywords.items()
+    ]
+    for intent, keywords in INTENT_KEYWORDS.items()
+}
 
 
 # ============================================================
-# LOAD CLASSIFIER
+# TUNING
 # ============================================================
 
-with open(
-    "model/resume_model.pkl",
-    "rb"
-) as file:
+W_CLASSIFIER = 0.5
+W_SIMILARITY = 0.5
+W_KEYWORD = 0.4
 
-    model = pickle.load(file)
-
-
-# ============================================================
-# LOAD VECTORIZER
-# ============================================================
-
-with open(
-    "model/vectorizer.pkl",
-    "rb"
-) as file:
-
-    vectorizer = pickle.load(file)
+# Without any keyword hit, the best domain intent must reach this
+# combined score (and beat "unknown") to be accepted.
+MIN_SCORE = 0.40
 
 
-# ============================================================
-# LOAD LABEL ENCODER
-# ============================================================
-
-with open(
-    "model/encoder.pkl",
-    "rb"
-) as file:
-
-    encoder = pickle.load(file)
+def normalize_question(question):
+    return normalize(question, _vocabulary)
 
 
-# ============================================================
-# LOAD RESUME DATA
-# ============================================================
+def keyword_scores(normalized):
+    """intent -> strongest keyword weight found in the question."""
 
-with open(
-    "data/resume_data.json",
-    "r",
-    encoding="utf-8"
-) as file:
+    scores = {}
 
-    resume_data = json.load(file)
+    for intent, patterns in _KEYWORD_RES.items():
+        best = max(
+            (w for rx, w in patterns if rx.search(normalized)),
+            default=0.0,
+        )
+        if best:
+            scores[intent] = best
+
+    return scores
 
 
-# ============================================================
-# PREDICT INTENT
-# ============================================================
+def rank_intents(question):
+    """
+    Returns (ranking, normalized_question, keyword_hits) where
+    ranking is a list of dicts sorted best-first.
+    """
+
+    normalized = normalize_question(question)
+
+    if not normalized:
+        return [], normalized, {}
+
+    probabilities = _pipeline.predict_proba([normalized])[0]
+
+    query_vector = _features.transform([normalized])
+    similarities = cosine_similarity(query_vector, _pattern_matrix)[0]
+
+    keywords = keyword_scores(normalized)
+
+    ranking = []
+
+    for index, intent in enumerate(_classes):
+
+        mask = _pattern_labels == intent
+        similarity = float(similarities[mask].max()) if mask.any() else 0.0
+        probability = float(probabilities[index])
+        keyword = keywords.get(intent, 0.0)
+
+        score = (
+            W_CLASSIFIER * probability
+            + W_SIMILARITY * similarity
+            + W_KEYWORD * keyword
+        )
+
+        ranking.append({
+            "intent": intent,
+            "score": score,
+            "probability": probability,
+            "similarity": similarity,
+            "keyword": keyword,
+        })
+
+    ranking.sort(key=lambda r: r["score"], reverse=True)
+
+    return ranking, normalized, keywords
+
 
 def predict_intent(question):
+    """
+    Returns (intent, confidence, details).
 
-    # Convert question to TF-IDF
+    intent is "unknown" when the question is out of scope.
+    """
 
-    X = vectorizer.transform(
-        [question]
-    )
+    ranking, normalized, keywords = rank_intents(question)
 
+    if not ranking:
+        return "unknown", 0.0, {"normalized": normalized, "ranking": []}
 
-    # Get probabilities
+    domain = [r for r in ranking if r["intent"] != "unknown"]
+    unknown = next((r for r in ranking if r["intent"] == "unknown"), None)
 
-    probabilities = model.predict_proba(
-        X
-    )[0]
+    best = domain[0]
+    unknown_score = unknown["score"] if unknown else 0.0
 
+    details = {
+        "normalized": normalized,
+        "keywords": keywords,
+        "ranking": ranking[:3],
+    }
 
-    # Highest probability
+    # A domain keyword is strong evidence on its own
+    # ("linkedin?", "mca?", "internships").
+    if best["keyword"] > 0 and best["score"] >= unknown_score:
+        return best["intent"], best["score"], details
 
-    index = np.argmax(
-        probabilities
-    )
+    if best["score"] >= MIN_SCORE and best["score"] > unknown_score:
+        return best["intent"], best["score"], details
 
-
-    # Convert index → intent
-
-    intent = encoder.inverse_transform(
-        [index]
-    )[0]
-
-
-    confidence = float(
-        probabilities[index]
-    )
-
-
-    return (
-        intent,
-        confidence
-    )
+    return "unknown", best["score"], details
 
 
 # ============================================================
-# GENERATE RESPONSE
-# ============================================================
-
-def generate_response(question):
-
-    intent, confidence = predict_intent(
-        question
-    )
-
-
-    # --------------------------------------------------------
-    # UNKNOWN INTENT
-    # --------------------------------------------------------
-
-    if intent == "unknown":
-
-        return (
-            "I'm designed to answer questions about "
-            "Shubhank's skills, experience, education, "
-            "projects and professional background."
-        ), intent, confidence
-
-
-    # --------------------------------------------------------
-    # FIND RESUME ANSWER
-    # --------------------------------------------------------
-
-    answer_data = resume_data.get(
-        intent
-    )
-
-
-    if answer_data is None:
-
-        return (
-            "I don't have information about that yet."
-        ), intent, confidence
-
-
-    return (
-        answer_data["answer"],
-        intent,
-        confidence
-    )
-
-
-# ============================================================
-# TEST CHAT
+# DEBUG
+#
+#   python predict.py
 # ============================================================
 
 if __name__ == "__main__":
 
-    print("=" * 60)
-
-    print(
-        "              SHUBHANK AI"
-    )
-
-    print(
-        "          RESUME ASSISTANT"
-    )
-
-    print("=" * 60)
-
-    print(
-        "\nAsk me something about Shubhank."
-    )
-
-    print(
-        "Type 'exit' to stop.\n"
-    )
-
-
     while True:
-
-        question = input(
-            "You: "
-        )
-
-
-        if question.lower().strip() == "exit":
-
-            print(
-                "\nAI: Goodbye!"
-            )
-
+        question = input("\nYou: ").strip()
+        if question.lower() in ("exit", "quit"):
             break
 
-
-        answer, intent, confidence = generate_response(
-            question
-        )
-
-
-        print(
-            f"\nAI: {answer}"
-        )
-
-
-        print(
-            f"\n[Intent: {intent} | "
-            f"Confidence: {confidence:.2%}]\n"
-        )
+        intent, confidence, details = predict_intent(question)
+        print(f"normalized : {details['normalized']}")
+        print(f"intent     : {intent} ({confidence:.2f})")
+        for r in details["ranking"]:
+            print(
+                f"   {r['intent']:<16} score={r['score']:.2f} "
+                f"p={r['probability']:.2f} sim={r['similarity']:.2f} "
+                f"kw={r['keyword']:.1f}"
+            )

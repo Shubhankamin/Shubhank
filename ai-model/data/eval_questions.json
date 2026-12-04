@@ -1,0 +1,492 @@
+{
+  "_note": "Held-out questions for evaluate.py. Do NOT copy these into intents.json, otherwise the accuracy number stops meaning anything.",
+  "single": [
+    {
+      "q": "hello there",
+      "intent": "greeting"
+    },
+    {
+      "q": "hii",
+      "intent": "greeting"
+    },
+    {
+      "q": "good morning",
+      "intent": "greeting"
+    },
+    {
+      "q": "who is this guy?",
+      "intent": "greeting"
+    },
+    {
+      "q": "introduce shubhank",
+      "intent": "greeting"
+    },
+    {
+      "q": "tell me about him",
+      "intent": "greeting"
+    },
+    {
+      "q": "what are his skills",
+      "intent": "skills"
+    },
+    {
+      "q": "skills",
+      "intent": "skills"
+    },
+    {
+      "q": "what languages does shubhank code in?",
+      "intent": "skills"
+    },
+    {
+      "q": "which tech does he work with",
+      "intent": "skills"
+    },
+    {
+      "q": "what's your stack",
+      "intent": "skills"
+    },
+    {
+      "q": "teck stack?",
+      "intent": "skills"
+    },
+    {
+      "q": "list your technical skils",
+      "intent": "skills"
+    },
+    {
+      "q": "do you know react?",
+      "intent": "skills",
+      "contains": "React"
+    },
+    {
+      "q": "does he know typescript",
+      "intent": "skills",
+      "contains": "TypeScript"
+    },
+    {
+      "q": "has shubhank used postgres?",
+      "intent": "skills",
+      "contains": "PostgreSQL"
+    },
+    {
+      "q": "is he good with vue.js",
+      "intent": "skills",
+      "contains": "Vue"
+    },
+    {
+      "q": "can he work with nextjs",
+      "intent": "skills",
+      "contains": "Next.js"
+    },
+    {
+      "q": "does he know python?",
+      "intent": "skills",
+      "contains": "Python"
+    },
+    {
+      "q": "any experience with docker",
+      "intent": "skills",
+      "contains": "Docker"
+    },
+    {
+      "q": "where does he work?",
+      "intent": "experience"
+    },
+    {
+      "q": "work experience",
+      "intent": "experience"
+    },
+    {
+      "q": "what is his current job",
+      "intent": "experience"
+    },
+    {
+      "q": "how many years of experience does he have",
+      "intent": "experience"
+    },
+    {
+      "q": "tell me about exelon circuits",
+      "intent": "experience"
+    },
+    {
+      "q": "what did he do at exelon",
+      "intent": "experience"
+    },
+    {
+      "q": "his employment history",
+      "intent": "experience"
+    },
+    {
+      "q": "previous companies?",
+      "intent": "experience"
+    },
+    {
+      "q": "where did he study",
+      "intent": "education"
+    },
+    {
+      "q": "education",
+      "intent": "education"
+    },
+    {
+      "q": "which university is he from",
+      "intent": "education"
+    },
+    {
+      "q": "is he doing mca?",
+      "intent": "education"
+    },
+    {
+      "q": "what degree does shubhank have",
+      "intent": "education"
+    },
+    {
+      "q": "when did he finish his bca",
+      "intent": "education"
+    },
+    {
+      "q": "is he a graduate",
+      "intent": "education"
+    },
+    {
+      "q": "MIT manipal?",
+      "intent": "education"
+    },
+    {
+      "q": "show his projects",
+      "intent": "projects"
+    },
+    {
+      "q": "projects",
+      "intent": "projects"
+    },
+    {
+      "q": "what has he built",
+      "intent": "projects"
+    },
+    {
+      "q": "portfolio work",
+      "intent": "projects"
+    },
+    {
+      "q": "what are some things you've made",
+      "intent": "projects"
+    },
+    {
+      "q": "any side projects?",
+      "intent": "projects"
+    },
+    {
+      "q": "tell me about healthstream",
+      "intent": "projects",
+      "topic": "healthstream"
+    },
+    {
+      "q": "what is health stream",
+      "intent": "projects",
+      "topic": "healthstream"
+    },
+    {
+      "q": "explain the lost and found app",
+      "intent": "projects",
+      "topic": "lost_found"
+    },
+    {
+      "q": "lost & found project",
+      "intent": "projects",
+      "topic": "lost_found"
+    },
+    {
+      "q": "what is chaton",
+      "intent": "projects",
+      "topic": "chat_on"
+    },
+    {
+      "q": "skin savior app",
+      "intent": "projects",
+      "topic": "skin_saviour"
+    },
+    {
+      "q": "what's agrimart",
+      "intent": "projects",
+      "topic": "agri_mart"
+    },
+    {
+      "q": "fast mech?",
+      "intent": "projects",
+      "topic": "fastmech"
+    },
+    {
+      "q": "vehicle service app details",
+      "intent": "projects",
+      "topic": "vehicle_servicing"
+    },
+    {
+      "q": "does he make websites",
+      "intent": "web_development"
+    },
+    {
+      "q": "can shubhank build me a website",
+      "intent": "web_development"
+    },
+    {
+      "q": "web dev experience",
+      "intent": "web_development"
+    },
+    {
+      "q": "has he built ecommerce sites",
+      "intent": "web_development"
+    },
+    {
+      "q": "is he a frontend developer",
+      "intent": "frontend"
+    },
+    {
+      "q": "front end skills",
+      "intent": "frontend"
+    },
+    {
+      "q": "how good is he at UI development",
+      "intent": "frontend"
+    },
+    {
+      "q": "frontend frameworks he uses",
+      "intent": "frontend"
+    },
+    {
+      "q": "can he do backend",
+      "intent": "backend"
+    },
+    {
+      "q": "server side experience?",
+      "intent": "backend"
+    },
+    {
+      "q": "does he work with databases",
+      "intent": "backend"
+    },
+    {
+      "q": "has he built apis",
+      "intent": "backend"
+    },
+    {
+      "q": "can he make mobile apps",
+      "intent": "mobile"
+    },
+    {
+      "q": "android development?",
+      "intent": "mobile"
+    },
+    {
+      "q": "does he know react native",
+      "intent": "skills",
+      "contains": "React Native"
+    },
+    {
+      "q": "ios or android apps",
+      "intent": "mobile"
+    },
+    {
+      "q": "does he know machine learning",
+      "intent": "ai_ml"
+    },
+    {
+      "q": "AI experience?",
+      "intent": "ai_ml"
+    },
+    {
+      "q": "has he worked with artificial intelligence",
+      "intent": "ai_ml"
+    },
+    {
+      "q": "how was this chatbot made",
+      "intent": "ai_ml"
+    },
+    {
+      "q": "internships",
+      "intent": "internships"
+    },
+    {
+      "q": "has he done any internship",
+      "intent": "internships"
+    },
+    {
+      "q": "tell me about amdox",
+      "intent": "internships"
+    },
+    {
+      "q": "what did he do at airender",
+      "intent": "internships"
+    },
+    {
+      "q": "where did he intern",
+      "intent": "internships"
+    },
+    {
+      "q": "cv",
+      "intent": "resume"
+    },
+    {
+      "q": "can i see his resume",
+      "intent": "resume"
+    },
+    {
+      "q": "download cv",
+      "intent": "resume"
+    },
+    {
+      "q": "where is the resume pdf",
+      "intent": "resume"
+    },
+    {
+      "q": "how do i reach him",
+      "intent": "contact"
+    },
+    {
+      "q": "contact",
+      "intent": "contact"
+    },
+    {
+      "q": "linkedin?",
+      "intent": "contact"
+    },
+    {
+      "q": "what's his github",
+      "intent": "contact"
+    },
+    {
+      "q": "i want to hire him, how do i get in touch",
+      "intent": "contact"
+    },
+    {
+      "q": "email address?",
+      "intent": "contact"
+    },
+    {
+      "q": "will it rain tomorrow",
+      "intent": "unknown"
+    },
+    {
+      "q": "compose a song for me",
+      "intent": "unknown"
+    },
+    {
+      "q": "who won the world cup",
+      "intent": "unknown"
+    },
+    {
+      "q": "what is 2+2",
+      "intent": "unknown"
+    },
+    {
+      "q": "recommend a good movie",
+      "intent": "unknown"
+    },
+    {
+      "q": "how do i bake a cake",
+      "intent": "unknown"
+    },
+    {
+      "q": "capital of germany?",
+      "intent": "unknown"
+    },
+    {
+      "q": "asdfgh",
+      "intent": "unknown"
+    },
+    {
+      "q": "say something funny",
+      "intent": "unknown"
+    },
+    {
+      "q": "what's the price of bitcoin",
+      "intent": "unknown"
+    }
+  ],
+  "conversations": [
+    [
+      {
+        "q": "tell me about healthstream",
+        "intent": "projects",
+        "topic": "healthstream"
+      },
+      {
+        "q": "what features does it have?",
+        "intent": "projects",
+        "contains": "draft"
+      },
+      {
+        "q": "which tech was used?",
+        "intent": "projects",
+        "contains": "React Native"
+      },
+      {
+        "q": "how does it work",
+        "intent": "projects",
+        "contains": "workflow"
+      }
+    ],
+    [
+      {
+        "q": "what projects has he done",
+        "intent": "projects"
+      },
+      {
+        "q": "which ones are mobile apps?",
+        "intent": "projects",
+        "contains": "mobile"
+      },
+      {
+        "q": "where did he study?",
+        "intent": "education"
+      }
+    ],
+    [
+      {
+        "q": "where has he worked",
+        "intent": "experience"
+      },
+      {
+        "q": "what did he do there",
+        "intent": "experience",
+        "contains": "Exelon"
+      },
+      {
+        "q": "what tech did he use there?",
+        "intent": "experience",
+        "contains": "Vue"
+      }
+    ],
+    [
+      {
+        "q": "any internships?",
+        "intent": "internships"
+      },
+      {
+        "q": "what was his role?",
+        "intent": "internships",
+        "contains": "Intern"
+      },
+      {
+        "q": "what did you do at college",
+        "intent": "education"
+      }
+    ],
+    [
+      {
+        "q": "tell me about the lost and found platform",
+        "intent": "projects",
+        "topic": "lost_found"
+      },
+      {
+        "q": "what stack did he use for it",
+        "intent": "projects",
+        "contains": "Cloudinary"
+      },
+      {
+        "q": "how can i contact him",
+        "intent": "contact"
+      }
+    ]
+  ]
+}

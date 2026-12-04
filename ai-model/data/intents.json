@@ -17,10 +17,18 @@
         "What can you tell me about yourself?",
         "Give me a quick introduction",
         "Tell me who you are",
-        "Start"
+        "Start",
+        "Hey there",
+        "Good evening",
+        "Namaste",
+        "Yo",
+        "Hi, who am I talking to?",
+        "What can you do?",
+        "What can I ask you?",
+        "Help",
+        "Who made you?"
       ]
     },
-
     {
       "tag": "skills",
       "patterns": [
@@ -38,10 +46,19 @@
         "Tell me about your technical background",
         "What is your technology stack?",
         "Which development technologies have you used?",
-        "What are Shubhank's technical skills?"
+        "What are Shubhank's technical skills?",
+        "Skills",
+        "Tech stack",
+        "Technical skills",
+        "Which programming languages are you comfortable with?",
+        "What are your core skills?",
+        "What are you good at?",
+        "What technologies are you proficient in?",
+        "Key skills",
+        "What libraries do you use?",
+        "Do you know JavaScript?"
       ]
     },
-
     {
       "tag": "experience",
       "patterns": [
@@ -60,10 +77,20 @@
         "What professional experience do you have?",
         "Can you tell me about your career experience?",
         "What jobs have you had?",
-        "Where have you gained work experience?"
+        "Where have you gained work experience?",
+        "Experience",
+        "Are you currently employed?",
+        "Who do you work for?",
+        "What is your designation?",
+        "How long have you worked as a developer?",
+        "Work history",
+        "Tell me about your role at Exelon Circuits",
+        "What do you do for a living?",
+        "What is your current role?",
+        "What is your current position?",
+        "Where are you working currently?"
       ]
     },
-
     {
       "tag": "education",
       "patterns": [
@@ -81,10 +108,16 @@
         "What is your current degree?",
         "Where are you currently studying?",
         "What is your academic qualification?",
-        "Tell me about your studies"
+        "Tell me about your studies",
+        "Education details",
+        "Which institute did you attend?",
+        "Have you completed your graduation?",
+        "What did you do your bachelor's in?",
+        "Which year did you graduate?",
+        "Academic details",
+        "Are you a student?"
       ]
     },
-
     {
       "tag": "projects",
       "patterns": [
@@ -102,7 +135,14 @@
         "What are your main projects?",
         "Tell me about the applications you built",
         "What development projects have you worked on?",
-        "Which projects are in your portfolio?"
+        "Which projects are in your portfolio?",
+        "Show me something you built",
+        "Projects list",
+        "What did you build recently?",
+        "Personal projects",
+        "Which project are you most proud of?",
+        "What is your best project?",
+        "Can I see your work?"
       ]
     },
     {
@@ -122,10 +162,16 @@
         "Are you experienced in web development?",
         "Can you build modern websites?",
         "What kind of web development do you do?",
-        "Have you worked on web projects?"
+        "Have you worked on web projects?",
+        "Can you make a website for my business?",
+        "Do you do web design?",
+        "Have you worked on online stores?",
+        "Can you create landing pages?",
+        "Do you build admin dashboards?",
+        "Website development",
+        "Can you develop a website for me?"
       ]
     },
-
     {
       "tag": "frontend",
       "patterns": [
@@ -143,10 +189,16 @@
         "Do you know JavaScript?",
         "Do you know TypeScript?",
         "Have you worked with responsive UI?",
-        "What is your frontend development experience?"
+        "What is your frontend development experience?",
+        "Frontend",
+        "Do you specialize in frontend?",
+        "What UI libraries do you use?",
+        "Can you build responsive user interfaces?",
+        "Frontend experience",
+        "Are you good at UI design?",
+        "Frontend development"
       ]
     },
-
     {
       "tag": "backend",
       "patterns": [
@@ -164,10 +216,16 @@
         "Do you know Prisma?",
         "Have you integrated APIs?",
         "What backend tools have you used?",
-        "Tell me about your server-side experience"
+        "Tell me about your server-side experience",
+        "Backend",
+        "Do you know server-side programming?",
+        "Have you designed databases?",
+        "Can you build REST APIs?",
+        "Backend experience",
+        "Which databases do you use?",
+        "Backend development"
       ]
     },
-
     {
       "tag": "mobile",
       "patterns": [
@@ -185,10 +243,16 @@
         "Can you build cross-platform applications?",
         "Tell me about your mobile projects",
         "What technologies have you used for mobile development?",
-        "Have you worked on application development?"
+        "Have you worked on application development?",
+        "Mobile",
+        "Mobile app development",
+        "Do you build Android apps?",
+        "Can you build iOS apps?",
+        "Have you published any apps?",
+        "Cross-platform app development",
+        "Mobile experience"
       ]
     },
-
     {
       "tag": "ai_ml",
       "patterns": [
@@ -206,10 +270,17 @@
         "What are you currently learning in AI?",
         "Are you planning to become an AI engineer?",
         "Tell me about your machine learning interests",
-        "What is your AI background?"
+        "What is your AI background?",
+        "AI",
+        "Machine learning",
+        "Are you into AI?",
+        "How does this bot work?",
+        "Do you work with LLMs?",
+        "Generative AI experience",
+        "Who built this assistant?",
+        "Is this bot built with machine learning?"
       ]
     },
-
     {
       "tag": "internships",
       "patterns": [
@@ -221,10 +292,19 @@
         "Where did you complete your internship?",
         "What internship experience do you have?",
         "Which internships have you completed?",
-        "Tell me about your internship experience"
+        "Tell me about your internship experience",
+        "Internships",
+        "Internship",
+        "Internship experience",
+        "Were you an intern?",
+        "What did you do during your internship?",
+        "Internship details",
+        "What was your internship role?",
+        "Are you currently interning?",
+        "How many internships have you done?",
+        "Have you interned anywhere?"
       ]
     },
-
     {
       "tag": "resume",
       "patterns": [
@@ -242,10 +322,15 @@
         "Can I view your resume?",
         "Where can I find your resume?",
         "Give me the link to your resume",
-        "Open your resume"
+        "Open your resume",
+        "Resume",
+        "CV",
+        "Resume link",
+        "Can you share your CV?",
+        "I need your resume",
+        "Resume download"
       ]
     },
-
     {
       "tag": "contact",
       "patterns": [
@@ -263,7 +348,16 @@
         "Where can I contact Shubhank?",
         "What are your contact details?",
         "How can a recruiter reach you?",
-        "Where are your professional profiles?"
+        "Where are your professional profiles?",
+        "Contact",
+        "Contact details",
+        "How can I message you?",
+        "Social links",
+        "Phone number",
+        "Are you open to work?",
+        "Are you available for hire?",
+        "Can I email you?",
+        "What is your email?"
       ]
     },
     {
@@ -288,7 +382,22 @@
         "Help me solve this math problem",
         "What is the capital of Japan?",
         "What is the temperature outside?",
-        "Tell me something interesting"
+        "Tell me something interesting",
+        "What time is it?",
+        "Translate this to Spanish",
+        "Who is the prime minister?",
+        "What is love?",
+        "Play a song",
+        "Book a flight for me",
+        "How old is the universe?",
+        "Give me a recipe",
+        "What is the stock market doing?",
+        "Who is the best football player?",
+        "Can you help with my homework?",
+        "What movie should I watch?",
+        "How far is the moon?",
+        "qwerty",
+        "ok"
       ]
     }
   ]
