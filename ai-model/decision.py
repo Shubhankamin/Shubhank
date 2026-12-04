@@ -14,6 +14,7 @@ import re
 
 from context import detect_followup, detect_project, detect_technologies
 from conversation import ConversationContext
+from facts import search_facts
 from lexicon import PROJECT_DISPLAY, TECHNOLOGIES
 from predict import keyword_scores, normalize_question, predict_intent
 
@@ -194,29 +195,105 @@ def followup_answer(followup_type, previous_intent, previous_topic):
 
 
 # ============================================================
+# SUGGESTIONS
+#
+# Clickable follow-up questions returned with every answer, so
+# visitors always have an obvious next step.
+# ============================================================
+
+INTENT_QUESTIONS = {
+    "skills": "What are his skills?",
+    "experience": "Where has he worked?",
+    "projects": "What projects has he built?",
+    "education": "Where did he study?",
+    "internships": "Tell me about his internships",
+    "contact": "How can I contact him?",
+    "frontend": "What are his frontend skills?",
+    "backend": "Does he do backend work?",
+    "mobile": "Can he build mobile apps?",
+    "web_development": "Can he build websites?",
+    "ai_ml": "Is he into AI and machine learning?",
+    "resume": "Where can I get his resume?",
+}
+
+DEFAULT_SUGGESTIONS = [
+    "What are his skills?",
+    "What projects has he built?",
+    "Where has he worked?",
+    "How can I contact him?",
+]
+
+NEXT_SUGGESTIONS = {
+    "greeting": DEFAULT_SUGGESTIONS,
+    "skills": ["Does he know React?", "Can he build mobile apps?",
+               "What projects has he built?"],
+    "experience": ["What did he do there?", "What technologies did he use there?",
+                   "Tell me about his internships"],
+    "internships": ["What was his role?", "What technologies did he use there?",
+                    "Where has he worked?"],
+    "education": ["What are his skills?", "What projects has he built?"],
+    "projects": ["Tell me about HealthStream", "Which ones are mobile apps?",
+                 "What technologies did he use?"],
+    "frontend": ["Does he know Vue?", "Can he build websites?"],
+    "backend": ["Does he know PostgreSQL?", "What projects has he built?"],
+    "mobile": ["Tell me about HealthStream", "Does he know React Native?"],
+    "web_development": ["What are his frontend skills?", "How can I contact him?"],
+    "ai_ml": ["What are his skills?", "What projects has he built?"],
+    "resume": ["How can I contact him?", "What are his skills?"],
+    "contact": ["Where can I get his resume?", "What are his skills?"],
+}
+
+PROJECT_SUGGESTIONS = [
+    "What features does it have?",
+    "What technologies were used?",
+    "How does it work?",
+]
+
+
+def suggestions_for(intent, topic=None):
+    if intent == "projects" and topic in PROJECT_DETAILS:
+        followups = PROJECT_FOLLOWUPS.get(topic, {})
+        keys = ["specific_project_features", "specific_project_technologies",
+                "specific_project_workflow"]
+        return [q for q, k in zip(PROJECT_SUGGESTIONS, keys) if k in followups] \
+            or ["What other projects has he built?"]
+    return NEXT_SUGGESTIONS.get(intent, DEFAULT_SUGGESTIONS)
+
+
+# ============================================================
 # DECISION ENGINE
 # ============================================================
 
-def _result(answer, intent, reason, confidence=None, **extra):
+def _result(answer, intent, reason, confidence=None, topic=None,
+            answered=True, suggestions=None, **extra):
     return {
         "answer": answer,
         "intent": str(intent),
         "confidence": confidence,
         "reason": reason,
+        "topic": topic,
+        # False when the bot could not answer: these are the
+        # questions review.py shows you so the bot can learn them.
+        "answered": answered,
+        "suggestions": (
+            suggestions if suggestions is not None
+            else suggestions_for(str(intent), topic)
+        ),
         **extra,
     }
 
 
-def decide(question, conversation):
+# When the bot is unsure (below the accept threshold but not clearly
+# off-topic), it asks "did you mean ...?" instead of guessing.
+CLARIFY_MIN_SCORE = 0.28
 
-    question = (question or "").strip()
+
+def _decide_single(question, conversation):
+
     context = conversation.get_context()
 
     previous_intent = context.get("last_intent")
     previous_topic = context.get("last_topic")
-
-    if not question:
-        return _result(UNKNOWN_ANSWER, "unknown", "Empty question", 0.0)
 
     # --------------------------------------------------------
     # 1. SPECIFIC PROJECT
@@ -284,24 +361,176 @@ def decide(question, conversation):
     # --------------------------------------------------------
 
     intent, confidence, details = predict_intent(question)
+    confidence = round(min(confidence, 1.0), 3)
 
-    if intent == "unknown":
-        answer = UNKNOWN_ANSWER
-        reason = "Out of scope / low confidence"
-    else:
+    if intent != "unknown":
+
         answer_data = resume_data.get(intent)
         answer = (
             answer_data["answer"] if answer_data
             else "I don't have information about that yet."
         )
-        reason = "Hybrid intent ranking"
 
-    conversation.update(question, intent, answer, None)
+        conversation.update(question, intent, answer, None)
+
+        return _result(
+            answer, intent, "Hybrid intent ranking", confidence,
+            details=details,
+        )
+
+    # --------------------------------------------------------
+    # 5. FACT SEARCH - no intent fits, look for a specific fact
+    # --------------------------------------------------------
+
+    fact = search_facts(question)
+
+    if fact:
+
+        conversation.update(question, fact["intent"], fact["answer"], fact["topic"])
+
+        return _result(
+            fact["answer"], fact["intent"],
+            f"Fact search (score {fact['score']:.2f})",
+            round(fact["score"], 3), topic=fact["topic"],
+            details=details,
+        )
+
+    # --------------------------------------------------------
+    # 6. NOT SURE -> ASK, OR OUT OF SCOPE
+    # --------------------------------------------------------
+
+    candidates = [
+        r["intent"] for r in details.get("ranking", [])
+        if r["intent"] in INTENT_QUESTIONS and r["score"] >= CLARIFY_MIN_SCORE
+    ][:2]
+
+    conversation.update(question, "unknown", UNKNOWN_ANSWER, None)
+
+    if candidates:
+        options = [INTENT_QUESTIONS[c] for c in candidates]
+        return _result(
+            "I'm not completely sure what you mean. Did you mean one of these?",
+            "unknown", "Low confidence - asking to clarify", confidence,
+            answered=False, suggestions=options, details=details,
+        )
 
     return _result(
-        # combined score can exceed 1 when a keyword also matched
-        answer, intent, reason, round(min(confidence, 1.0), 3),
+        UNKNOWN_ANSWER, "unknown", "Out of scope / low confidence",
+        confidence, answered=False, suggestions=DEFAULT_SUGGESTIONS,
         details=details,
+    )
+
+
+# ============================================================
+# MULTI-QUESTION SPLITTING
+#
+# "what are his skills and where did he study" -> two answers.
+# Split points are "?", ";", ",", "and", "also" - but a piece only
+# stands alone if it is clearly a question of its own; otherwise it is
+# glued back ("does he know react and vue" stays one question).
+# ============================================================
+
+_SPLIT_RE = re.compile(r"\?|;|,|\band also\b|\balso\b|\band\b|\bplus\b")
+_QUESTION_START = re.compile(
+    r"^(what|where|which|who|when|how|why|do|does|did|is|are|was|"
+    r"can|could|has|have|tell|show|list|give)\b"
+)
+
+
+def _standalone(segment):
+
+    normalized = normalize_question(segment)
+    words = normalized.split()
+
+    if not words:
+        return False
+
+    if detect_project(segment):
+        return True
+
+    weights = keyword_scores(normalized).values()
+    strongest = max(weights, default=0.0)
+
+    if strongest >= 1.0:
+        return True
+
+    if len(words) <= 3 and strongest >= 0.5:
+        return True
+
+    # normalized text has contractions expanded ("whats" -> "what are")
+    return bool(_QUESTION_START.match(normalized)) and len(words) >= 3
+
+
+def split_question(question):
+
+    # keep "lost and found" / "lost & found" in one piece
+    protected = re.sub(r"(?i)lost\s*(?:and|&)\s*found", "lostandfound", question)
+
+    pieces = [p.strip() for p in _SPLIT_RE.split(protected) if p and p.strip()]
+
+    parts = []
+
+    for piece in pieces:
+        if parts and _standalone(piece) and _standalone(parts[-1]):
+            parts.append(piece)
+        elif parts:
+            parts[-1] = f"{parts[-1]} and {piece}"
+        else:
+            parts.append(piece)
+
+    return parts
+
+
+def decide(question, conversation):
+
+    question = (question or "").strip()
+
+    if not question:
+        return _result(
+            UNKNOWN_ANSWER, "unknown", "Empty question", 0.0,
+            answered=False, suggestions=DEFAULT_SUGGESTIONS,
+        )
+
+    parts = split_question(question)
+
+    if len(parts) < 2:
+        return _decide_single(question, conversation)
+
+    saved = conversation.get_context()
+    results = []
+    seen = set()
+
+    for part in parts:
+        result = _decide_single(part, conversation)
+        if result["answered"] and result["answer"] not in seen:
+            seen.add(result["answer"])
+            results.append(result)
+
+    # "hey, where did he study" -> just answer the question
+    if any(r["intent"] != "greeting" for r in results):
+        results = [r for r in results if r["intent"] != "greeting"]
+
+    if len(results) == 1:
+        return results[0]
+
+    if len(results) < 2:
+        # Splitting didn't help: restore context, answer as a whole.
+        conversation.update(
+            saved["last_question"], saved["last_intent"],
+            saved["last_answer"], saved["last_topic"],
+        )
+        return _decide_single(question, conversation)
+
+    first, last = results[0], results[-1]
+
+    return _result(
+        "\n\n".join(r["answer"] for r in results),
+        first["intent"],
+        "Multiple questions: " + " | ".join(r["reason"] for r in results),
+        min(r["confidence"] or 0 for r in results),
+        topic=last.get("topic"),
+        suggestions=last["suggestions"],
+        parts=[r["intent"] for r in results],
     )
 
 

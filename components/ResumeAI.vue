@@ -74,8 +74,68 @@
             class="message-wrapper"
             :class="message.role"
           >
-            <div class="message">
-              {{ message.content }}
+            <div class="message-stack">
+              <div class="message">{{ message.content }}</div>
+
+              <!-- Feedback: helps the bot learn what it got wrong -->
+              <div
+                v-if="message.role === 'assistant' && message.id"
+                class="feedback"
+              >
+                <button
+                  :class="{ active: message.feedback === true }"
+                  :disabled="message.feedback !== undefined"
+                  aria-label="Helpful answer"
+                  title="Helpful"
+                  @click="sendFeedback(message, true)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M7 10v11H3V10h4zm2 11h8.3a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 18.7 10H14V5a2 2 0 0 0-2-2l-3 7v11z"
+                    />
+                  </svg>
+                </button>
+
+                <button
+                  :class="{ active: message.feedback === false }"
+                  :disabled="message.feedback !== undefined"
+                  aria-label="Not helpful"
+                  title="Not helpful"
+                  @click="sendFeedback(message, false)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M17 14V3h4v11h-4zm-2-11H6.7a2 2 0 0 0-2 1.6l-1.4 7A2 2 0 0 0 5.3 14H10v5a2 2 0 0 0 2 2l3-7V3z"
+                    />
+                  </svg>
+                </button>
+
+                <span
+                  v-if="message.feedback !== undefined"
+                  class="feedback-thanks"
+                >
+                  Thanks for the feedback
+                </span>
+              </div>
+
+              <!-- Suggested next questions (latest answer only) -->
+              <div
+                v-if="
+                  message.role === 'assistant' &&
+                  index === messages.length - 1 &&
+                  message.suggestions?.length &&
+                  !isTyping
+                "
+                class="chips"
+              >
+                <button
+                  v-for="chip in message.suggestions"
+                  :key="chip"
+                  @click="sendMessage(chip)"
+                >
+                  {{ chip }}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -208,6 +268,9 @@ const sendMessage = async (suggestion = null) => {
     messages.value.push({
       role: "assistant",
       content: response.answer,
+      id: response.message_id,
+      suggestions: response.suggestions || [],
+      feedback: undefined,
     });
   } catch (error) {
     console.error("AURA API error:", error);
@@ -226,6 +289,22 @@ const sendMessage = async (suggestion = null) => {
 
 const handleEnter = () => {
   sendMessage();
+};
+
+const sendFeedback = async (message, helpful) => {
+  if (message.feedback !== undefined) return;
+
+  // Show it immediately; feedback is best-effort and never blocks the chat.
+  message.feedback = helpful;
+
+  try {
+    await $fetch(`${API_URL}/feedback`, {
+      method: "POST",
+      body: { message_id: message.id, helpful },
+    });
+  } catch (error) {
+    console.error("AURA feedback error:", error);
+  }
 };
 </script>
 <style scoped>
@@ -686,8 +765,26 @@ const handleEnter = () => {
   justify-content: flex-start;
 }
 
-.message {
+.message-stack {
+  display: flex;
+  flex-direction: column;
+
   max-width: 82%;
+}
+
+.user .message-stack {
+  align-items: flex-end;
+}
+
+.assistant .message-stack {
+  align-items: flex-start;
+}
+
+.message {
+  max-width: 100%;
+
+  /* keeps the blank line between answers to multi-part questions */
+  white-space: pre-line;
 
   padding: 11px 14px;
 
@@ -720,6 +817,115 @@ const handleEnter = () => {
   border: 1px solid rgba(255, 255, 255, 0.07);
 
   color: rgba(255, 255, 255, 0.72);
+}
+
+/* =========================================================
+   FEEDBACK
+========================================================= */
+
+.feedback {
+  display: flex;
+  align-items: center;
+
+  gap: 4px;
+
+  margin-top: 5px;
+  padding-left: 4px;
+}
+
+.feedback button {
+  width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.28);
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.feedback button svg {
+  width: 13px;
+  height: 13px;
+
+  fill: currentColor;
+}
+
+.feedback button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.feedback button:disabled {
+  cursor: default;
+}
+
+.feedback button.active {
+  color: #d3f576;
+}
+
+.feedback-thanks {
+  margin-left: 4px;
+
+  color: rgba(255, 255, 255, 0.3);
+
+  font-size: 10px;
+}
+
+/* =========================================================
+   SUGGESTION CHIPS
+========================================================= */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  margin-top: 8px;
+}
+
+.chips button {
+  padding: 6px 11px;
+
+  border: 1px solid rgba(211, 245, 118, 0.18);
+
+  border-radius: 999px;
+
+  background: rgba(211, 245, 118, 0.04);
+
+  color: rgba(211, 245, 118, 0.75);
+
+  font-size: 11px;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.chips button:hover {
+  border-color: rgba(211, 245, 118, 0.45);
+
+  background: rgba(211, 245, 118, 0.1);
+
+  color: #d3f576;
 }
 
 /* =========================================================
@@ -1005,8 +1211,11 @@ const handleEnter = () => {
     bottom: 12px;
   }
 
-  .message {
+  .message-stack {
     max-width: 88%;
+  }
+
+  .message {
     font-size: 11px;
   }
 
