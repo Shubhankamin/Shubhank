@@ -135,6 +135,9 @@ def _clean(text):
     text = text.lower().strip()
     text = text.replace("’", "'").replace("`", "'")
 
+    # "skillsss" -> "skills", "hellooo" -> "hello"
+    text = re.sub(r"([a-z])\1{2,}", r"\1", text)
+
     for short, full in CONTRACTIONS.items():
         text = re.sub(rf"\b{re.escape(short)}\b", full, text)
 

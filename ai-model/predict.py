@@ -138,6 +138,14 @@ def predict_intent(question):
     unknown = next((r for r in ranking if r["intent"] == "unknown"), None)
 
     best = domain[0]
+
+    # "hello, what projects has he made" -> answer the question, not
+    # the greeting, when another topic is also clearly present.
+    if best["intent"] == "greeting" and len(domain) > 1:
+        runner_up = domain[1]
+        if runner_up["keyword"] > 0 or runner_up["score"] >= MIN_SCORE:
+            best = runner_up
+
     unknown_score = unknown["score"] if unknown else 0.0
 
     details = {

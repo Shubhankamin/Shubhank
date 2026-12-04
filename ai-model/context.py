@@ -8,6 +8,7 @@ Entity and follow-up detection.
 """
 
 import re
+from difflib import SequenceMatcher, get_close_matches
 
 from lexicon import (
     AMBIGUOUS_TECH_ALIASES,
@@ -37,8 +38,17 @@ def _joined_ngrams(tokens, max_n=4):
     return grams
 
 
+# Typo tolerance for project names ("helthstream", "agrimrt").
+# Only aliases of 8+ letters, so short words can't be "corrected"
+# into a project name by accident.
+_FUZZY_PROJECT_CUTOFF = 0.85
+
+
 def detect_project(question):
-    """Spacing/punctuation-insensitive: 'Health Stream', 'chaton', 'Lost & Found'."""
+    """
+    Spacing/punctuation/typo-insensitive:
+    'Health Stream', 'chaton', 'Lost & Found', 'helthstream'.
+    """
 
     grams = _joined_ngrams(tokenize(question))
 
@@ -46,7 +56,17 @@ def detect_project(question):
         if alias in grams:
             return project
 
-    return None
+    best, best_ratio = None, 0.0
+
+    for gram in grams:
+        for alias, project in _PROJECT_LOOKUP.items():
+            if len(alias) < 8 or abs(len(gram) - len(alias)) > 2:
+                continue
+            ratio = SequenceMatcher(None, gram, alias).ratio()
+            if ratio > best_ratio:
+                best, best_ratio = project, ratio
+
+    return best if best_ratio >= _FUZZY_PROJECT_CUTOFF else None
 
 
 # ============================================================
@@ -59,6 +79,14 @@ for name, aliases in TECHNOLOGIES.items():
         _TECH_LOOKUP[tuple(tokenize(alias))] = name
 
 _MAX_TECH_TOKENS = max(len(k) for k in _TECH_LOOKUP)
+
+# Single-word aliases eligible for typo matching ("typscript",
+# "postgress", "reactt"). Short and ambiguous aliases are excluded.
+_FUZZY_TECH = {
+    key[0]: name for key, name in _TECH_LOOKUP.items()
+    if len(key) == 1 and len(key[0]) >= 6
+    and key[0] not in AMBIGUOUS_TECH_ALIASES
+}
 
 # Words that show the question is about technology, used to accept
 # aliases that are also normal English words ("next", "rest", "go").
@@ -98,9 +126,25 @@ def detect_technologies(question):
             break
 
         else:
+            name = _fuzzy_tech(tokens[i])
+            if name and name not in found:
+                found.append(name)
             i += 1
 
     return found
+
+
+def _fuzzy_tech(token):
+
+    if len(token) < 6 or not token.isalpha():
+        return None
+
+    match = get_close_matches(token, _FUZZY_TECH, n=1, cutoff=0.85)
+
+    if match and abs(len(match[0]) - len(token)) <= 1:
+        return _FUZZY_TECH[match[0]]
+
+    return None
 
 
 # ============================================================

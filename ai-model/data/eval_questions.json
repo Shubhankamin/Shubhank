@@ -401,6 +401,73 @@
     {
       "q": "what's the price of bitcoin",
       "intent": "unknown"
+    },
+    {
+      "q": "helthstream app",
+      "intent": "projects",
+      "topic": "healthstream"
+    },
+    {
+      "q": "tell me abt agrimrt",
+      "intent": "projects",
+      "topic": "agri_mart"
+    },
+    {
+      "q": "does he know typscript",
+      "intent": "skills",
+      "contains": "TypeScript"
+    },
+    {
+      "q": "experience with postgress",
+      "intent": "skills",
+      "contains": "PostgreSQL"
+    },
+    {
+      "q": "skillsss",
+      "intent": "skills"
+    },
+    {
+      "q": "wat r his skils",
+      "intent": "skills"
+    },
+    {
+      "q": "where he studied?",
+      "intent": "education"
+    },
+    {
+      "q": "him know vue?",
+      "intent": "skills",
+      "contains": "Vue"
+    },
+    {
+      "q": "any real estate work?",
+      "intent": "web_development",
+      "contains": "real-estate"
+    },
+    {
+      "q": "has he done 3d model processing",
+      "intent": "projects",
+      "contains": "3D"
+    },
+    {
+      "q": "what are his skills and where did he study",
+      "intent": "skills",
+      "contains": "MCA"
+    },
+    {
+      "q": "tell me about his projects and education",
+      "intent": "projects",
+      "contains": "MCA"
+    },
+    {
+      "q": "can he build websites and mobile apps",
+      "intent": "web_development",
+      "contains": "React Native"
+    },
+    {
+      "q": "tell me about healthstream and chat on",
+      "intent": "projects",
+      "contains": "chat application"
     }
   ],
   "conversations": [
@@ -486,6 +553,18 @@
       {
         "q": "how can i contact him",
         "intent": "contact"
+      }
+    ],
+    [
+      {
+        "q": "tell me about healthstream",
+        "intent": "projects",
+        "topic": "healthstream"
+      },
+      {
+        "q": "how does it work and what features does it have",
+        "intent": "projects",
+        "contains": "gallery"
       }
     ]
   ]
