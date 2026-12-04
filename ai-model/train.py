@@ -1,222 +1,148 @@
+"""
+Train the intent classifier.
+
+    python train.py
+
+Reads data/intents.json and writes model/intent_model.pkl.
+Re-run it whenever intents.json changes, then run evaluate.py.
+"""
+
 import json
 import pickle
 
+import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.preprocessing import LabelEncoder
-from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import FeatureUnion, Pipeline
+
+from lexicon import INTENT_KEYWORDS, TECHNOLOGIES
+from nlp import normalize, tokenize
 
 
 # ============================================================
-# 1. LOAD TRAINING DATA
+# 1. LOAD + NORMALISE TRAINING DATA
 # ============================================================
 
-with open(
-    "data/intents.json",
-    "r",
-    encoding="utf-8"
-) as file:
-
+with open("data/intents.json", encoding="utf-8") as file:
     data = json.load(file)
 
-
-sentences = []
+raw_sentences = []
 labels = []
 
-
 for intent in data["intents"]:
-
     for pattern in intent["patterns"]:
-
-        sentences.append(pattern)
+        raw_sentences.append(pattern)
         labels.append(intent["tag"])
+
+
+# Vocabulary used for typo correction at inference time:
+# every word in the (normalised) patterns plus every keyword and
+# technology alias, so "skils" -> "skill" and "teck" -> "tech".
+vocabulary = set()
+
+for sentence in raw_sentences:
+    vocabulary.update(normalize(sentence).split())
+
+for keywords in INTENT_KEYWORDS.values():
+    for keyword in keywords:
+        vocabulary.update(keyword.split())
+
+for aliases in TECHNOLOGIES.values():
+    for alias in aliases:
+        vocabulary.update(tokenize(alias))
+
+vocabulary = sorted(vocabulary)
+
+sentences = [normalize(s, vocabulary) for s in raw_sentences]
 
 
 print("=" * 50)
 print("SHUBHANK AI - MODEL TRAINING")
 print("=" * 50)
-
-print(
-    f"Training examples: {len(sentences)}"
-)
-
-print(
-    f"Number of intents: {len(set(labels))}"
-)
+print(f"Training examples: {len(sentences)}")
+print(f"Number of intents: {len(set(labels))}")
+print(f"Vocabulary size:   {len(vocabulary)}")
 
 
 # ============================================================
-# 2. TEXT → TF-IDF
+# 2. MODEL
+#
+# Word n-grams capture phrasing ("work experience"),
+# character n-grams make it robust to typos and word forms
+# ("internship" / "interned", "skils" / "skills").
 # ============================================================
 
-vectorizer = TfidfVectorizer(
-    lowercase=True,
-    ngram_range=(1, 2)
-)
+def build_pipeline():
 
+    features = FeatureUnion([
+        ("words", TfidfVectorizer(
+            ngram_range=(1, 2),
+            sublinear_tf=True,
+        )),
+        ("chars", TfidfVectorizer(
+            analyzer="char_wb",
+            ngram_range=(2, 5),
+            sublinear_tf=True,
+        )),
+    ])
 
-X = vectorizer.fit_transform(
-    sentences
-)
-
-
-print(
-    f"Vocabulary size: {X.shape[1]}"
-)
-
-
-# ============================================================
-# 3. ENCODE INTENTS
-# ============================================================
-
-encoder = LabelEncoder()
-
-y = encoder.fit_transform(
-    labels
-)
-
-
-print("\nIntent classes:")
-
-for index, intent in enumerate(
-    encoder.classes_
-):
-
-    print(
-        f"{index}: {intent}"
+    classifier = LogisticRegression(
+        C=10,
+        max_iter=5000,
+        class_weight="balanced",
     )
 
+    return Pipeline([
+        ("features", features),
+        ("classifier", classifier),
+    ])
+
 
 # ============================================================
-# 4. TRAIN / VALIDATION SPLIT
+# 3. CROSS-VALIDATION (for reporting only)
+#
+# 5-fold CV gives a far more stable accuracy estimate than a
+# single 80/20 split on a dataset this small.
 # ============================================================
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+scores = cross_val_score(
+    build_pipeline(), sentences, labels, cv=cv, scoring="accuracy"
 )
 
-
-print("\nDataset split:")
-
-print(
-    f"Training samples: {X_train.shape[0]}"
-)
-
-print(
-    f"Testing samples: {X_test.shape[0]}"
-)
+print(f"\n5-fold CV accuracy: {scores.mean():.3f} (+/- {scores.std():.3f})")
 
 
 # ============================================================
-# 5. LOGISTIC REGRESSION CLASSIFIER
+# 4. FINAL MODEL - TRAINED ON *ALL* DATA
+#
+# (The old script saved the model trained on only 80% of the
+# patterns, silently throwing away a fifth of the training data.)
 # ============================================================
 
-classifier = LogisticRegression(
-    max_iter=1000
-)
+pipeline = build_pipeline()
+pipeline.fit(sentences, labels)
 
-
-# ============================================================
-# 6. TRAIN
-# ============================================================
-
-print("\nStarting training...\n")
-
-
-classifier.fit(
-    X_train,
-    y_train
-)
+features = pipeline.named_steps["features"]
+pattern_matrix = features.transform(sentences)
 
 
 # ============================================================
-# 7. EVALUATE
+# 5. SAVE
 # ============================================================
 
-predictions = classifier.predict(
-    X_test
-)
+bundle = {
+    "pipeline": pipeline,
+    "vocabulary": vocabulary,
+    # used for nearest-example similarity at inference time
+    "pattern_matrix": pattern_matrix,
+    "pattern_labels": np.array(labels),
+    "pattern_texts": raw_sentences,
+}
 
+with open("model/intent_model.pkl", "wb") as file:
+    pickle.dump(bundle, file)
 
-accuracy = accuracy_score(
-    y_test,
-    predictions
-)
-
-
-print("=" * 50)
-print("MODEL EVALUATION")
-print("=" * 50)
-
-print(
-    f"Test accuracy: {accuracy:.4f}"
-)
-
-
-# ============================================================
-# 8. SAVE CLASSIFIER
-# ============================================================
-
-with open(
-    "model/resume_model.pkl",
-    "wb"
-) as file:
-
-    pickle.dump(
-        classifier,
-        file
-    )
-
-
-# ============================================================
-# 9. SAVE TF-IDF VECTORIZER
-# ============================================================
-
-with open(
-    "model/vectorizer.pkl",
-    "wb"
-) as file:
-
-    pickle.dump(
-        vectorizer,
-        file
-    )
-
-
-# ============================================================
-# 10. SAVE LABEL ENCODER
-# ============================================================
-
-with open(
-    "model/encoder.pkl",
-    "wb"
-) as file:
-
-    pickle.dump(
-        encoder,
-        file
-    )
-
-
-print("\nModel saved successfully!")
-
-print("\nGenerated files:")
-
-print(
-    "model/resume_model.pkl"
-)
-
-print(
-    "model/vectorizer.pkl"
-)
-
-print(
-    "model/encoder.pkl"
-)
-
-print("\nTraining completed.")
+print("\nSaved model/intent_model.pkl")

@@ -1,282 +1,188 @@
-# ============================================================
-# CONVERSATION / FOLLOW-UP DETECTOR
-# ============================================================
+"""
+Entity and follow-up detection.
 
+  detect_project(question)        -> "healthstream" | ... | None
+  detect_technologies(question)   -> ["React Native", "Docker", ...]
+  detect_followup(normalized, previous_intent, keyword_hits)
+                                  -> "technologies" | "features" | ... | None
+"""
 
-def detect_followup(question):
+import re
 
-    question = question.lower().strip()
-
-
-    # ========================================================
-    # SPECIFIC PROJECT TECHNOLOGIES
-    # ========================================================
-
-    specific_project_technologies = [
-        "what technologies did you use for it",
-        "what technologies did you use in it",
-        "which technologies did you use for it",
-        "which technologies did you use in it",
-        "what tech stack did you use for it",
-        "what tech stack did you use",
-        "what tools did you use for it",
-        "which tools did you use for it",
-        "what technologies were used for it",
-        "what technologies were used in it",
-    ]
-
-    for pattern in specific_project_technologies:
-
-        if pattern in question:
-            return "specific_project_technologies"
-
-
-    # ========================================================
-    # SPECIFIC PROJECT FEATURES
-    # ========================================================
-
-    specific_project_features = [
-        "what features does it have",
-        "what features does the project have",
-        "what are its features",
-        "what features are included",
-        "what features does the app have",
-        "what features does the application have",
-        "what can it do",
-        "what does it do",
-    ]
-
-    for pattern in specific_project_features:
-
-        if pattern in question:
-            return "specific_project_features"
-
-
-    # ========================================================
-    # SPECIFIC PROJECT WORKFLOW
-    # ========================================================
-
-    specific_project_workflow = [
-        "how does it work",
-        "how does the project work",
-        "how did it work",
-        "how does the application work",
-        "how does the app work",
-        "how did the application work",
-        "how did the app work",
-    ]
-
-    for pattern in specific_project_workflow:
-
-        if pattern in question:
-            return "specific_project_workflow"
-
-
-    # ========================================================
-    # PROJECT MOBILE
-    # ========================================================
-
-    project_mobile = [
-        "which one was a mobile app",
-        "which one was mobile",
-        "which project was a mobile app",
-        "which project was mobile",
-        "which projects were mobile",
-        "what mobile applications have you built",
-        "what mobile apps have you built",
-    ]
-
-    for pattern in project_mobile:
-
-        if pattern in question:
-            return "project_mobile"
-
-
-    # ========================================================
-    # PROJECT TECHNOLOGIES
-    # ========================================================
-
-    project_technology = [
-        "what technologies did you use for that project",
-        "what technologies did you use for the project",
-        "which technologies did you use for that project",
-        "which technologies did you use for the project",
-        "what technologies were used in that project",
-        "what technologies were used for that project",
-        "what tech stack did you use for that project",
-        "which tech stack did you use for that project",
-        "what tools did you use for that project",
-    ]
-
-    for pattern in project_technology:
-
-        if pattern in question:
-            return "project_technologies"
-
-
-    # ========================================================
-    # PROJECT DETAILS
-    # ========================================================
-
-    project_details = [
-        "tell me more about that project",
-        "tell me more about the project",
-        "tell me about that project",
-        "what was that project about",
-        "what was the project about",
-        "can you explain that project",
-        "can you explain the project",
-        "how did that project work",
-    ]
-
-    for pattern in project_details:
-
-        if pattern in question:
-            return "project_details"
-
-
-    # ========================================================
-    # EXPERIENCE / INTERNSHIP FOLLOW-UP
-    # ========================================================
-
-    what_did_you_do = [
-        "what did you do there",
-        "what did you do",
-        "what was your role",
-        "what was your role there",
-        "what were your responsibilities",
-        "what responsibilities did you have",
-        "what did you work on there",
-        "what work did you do there",
-    ]
-
-    for pattern in what_did_you_do:
-
-        if pattern in question:
-            return "what_did_you_do"
-
-
-    # ========================================================
-    # TECHNOLOGIES USED THERE
-    # ========================================================
-
-    technologies = [
-        "what technologies did you use there",
-        "what technologies did you use",
-        "which technologies did you use there",
-        "which technologies did you use",
-        "what tools did you use there",
-        "what tools did you use",
-    ]
-
-    for pattern in technologies:
-
-        if pattern in question:
-            return "technologies"
-
-
-    # ========================================================
-    # ROLE
-    # ========================================================
-
-    role = [
-        "what was your position there",
-        "what position did you have there",
-        "what was your job there",
-        "what role did you have",
-    ]
-
-    for pattern in role:
-
-        if pattern in question:
-            return "role"
-
-
-    return None
+from lexicon import (
+    AMBIGUOUS_TECH_ALIASES,
+    PROJECT_ALIASES,
+    TECHNOLOGIES,
+)
+from nlp import tokenize
 
 
 # ============================================================
-# SPECIFIC PROJECT DETECTOR
+# PROJECTS
 # ============================================================
+
+_PROJECT_LOOKUP = {
+    alias: project
+    for project, aliases in PROJECT_ALIASES.items()
+    for alias in aliases
+}
+
+
+def _joined_ngrams(tokens, max_n=4):
+    """'lost and found app' -> {'lost', 'lostand', 'lostandfound', ...}"""
+    grams = set()
+    for n in range(1, max_n + 1):
+        for i in range(len(tokens) - n + 1):
+            grams.add("".join(tokens[i:i + n]))
+    return grams
+
 
 def detect_project(question):
+    """Spacing/punctuation-insensitive: 'Health Stream', 'chaton', 'Lost & Found'."""
 
-    question = question.lower().strip()
+    grams = _joined_ngrams(tokenize(question))
 
-
-    # --------------------------------------------------------
-    # HEALTHSTREAM
-    # --------------------------------------------------------
-
-    if "healthstream" in question:
-
-        return "healthstream"
-
-
-    # --------------------------------------------------------
-    # VEHICLE SERVICING
-    # --------------------------------------------------------
-
-    if (
-        "vehicle servicing" in question
-        or "vehicle service" in question
-    ):
-
-        return "vehicle_servicing"
-
-
-    # --------------------------------------------------------
-    # SKIN SAVIOUR
-    # --------------------------------------------------------
-
-    if (
-        "skin saviour" in question
-        or "skin savior" in question
-    ):
-
-        return "skin_saviour"
-
-
-    # --------------------------------------------------------
-    # CHAT ON
-    # --------------------------------------------------------
-
-    if "chat on" in question:
-
-        return "chat_on"
-
-
-    # --------------------------------------------------------
-    # LOST AND FOUND
-    # --------------------------------------------------------
-
-    if (
-        "lost and found" in question
-        or "lost & found" in question
-    ):
-
-        return "lost_found"
-
-
-    # --------------------------------------------------------
-    # AGRI MART
-    # --------------------------------------------------------
-
-    if (
-        "agri mart" in question
-        or "agri-mart" in question
-    ):
-
-        return "agri_mart"
-
-
-    # --------------------------------------------------------
-    # FASTMECH
-    # --------------------------------------------------------
-
-    if "fastmech" in question:
-
-        return "fastmech"
-
+    for alias, project in _PROJECT_LOOKUP.items():
+        if alias in grams:
+            return project
 
     return None
+
+
+# ============================================================
+# TECHNOLOGIES
+# ============================================================
+
+_TECH_LOOKUP = {}
+for name, aliases in TECHNOLOGIES.items():
+    for alias in aliases:
+        _TECH_LOOKUP[tuple(tokenize(alias))] = name
+
+_MAX_TECH_TOKENS = max(len(k) for k in _TECH_LOOKUP)
+
+# Words that show the question is about technology, used to accept
+# aliases that are also normal English words ("next", "rest", "go").
+_TECH_CONTEXT = re.compile(
+    r"\b(know|knows|use|uses|used|using|experience|experienced|"
+    r"familiar|proficient|skilled|worked|work with|good (at|with)|"
+    r"tech|technology|technologies|stack|framework|language|library|"
+    r"code|coding|program)\b"
+)
+
+
+def detect_technologies(question):
+    """Technologies named in the question, longest match first."""
+
+    tokens = tokenize(question)
+    tech_context = bool(_TECH_CONTEXT.search(" ".join(tokens)))
+
+    found = []
+    i = 0
+
+    while i < len(tokens):
+
+        for n in range(min(_MAX_TECH_TOKENS, len(tokens) - i), 0, -1):
+
+            key = tuple(tokens[i:i + n])
+            name = _TECH_LOOKUP.get(key)
+
+            if name is None:
+                continue
+
+            if n == 1 and key[0] in AMBIGUOUS_TECH_ALIASES and not tech_context:
+                continue
+
+            if name not in found:
+                found.append(name)
+            i += n
+            break
+
+        else:
+            i += 1
+
+    return found
+
+
+# ============================================================
+# FOLLOW-UPS
+#
+# Patterns run on the normalised question (second person,
+# singular), e.g. "which tech was used?" -> "which tech were used".
+# ============================================================
+
+FOLLOWUP_PATTERNS = [
+    ("features", re.compile(
+        r"\bfeatures?\b|\bfunctionalit|"
+        r"\bwhat (can|do) (it|that|this)( app| project| application)? do\b"
+    )),
+    ("workflow", re.compile(
+        r"\bhow (do|did|are|were) (it|that|this|the (app|project|application|platform))"
+        r"( \w+)? work|\bworkflow\b|\bprocess\b"
+    )),
+    ("technologies", re.compile(
+        r"\b(tech|technology|stack|tool|tools|framework|language|librar(y|ies))\b|"
+        r"\b(built|made|developed|build|make) (it |that |this )?(with|using|in)\b"
+    )),
+    ("mobile", re.compile(r"\b(mobile|android|ios)\b")),
+    ("role", re.compile(r"\b(role|position|title|designation)\b")),
+    ("what_did_you_do", re.compile(
+        r"\bwhat (did|do|were|are) you do(ing)?\b|\bresponsibilit|"
+        r"\bwork(ed)? on\b|\bduties\b"
+    )),
+    ("details", re.compile(
+        r"\btell me more\b|\bmore (about|detail|details|info)\b|"
+        r"\belaborate\b|\bexplain (it|that|this)\b|\bgo on\b|\bdetails?\b"
+    )),
+]
+
+
+# Strong keyword hits for these intents do NOT count as "the user
+# changed topic" for the given follow-up type. E.g. "what tech did
+# he use there?" contains the skills keyword "tech", but it is still
+# a follow-up.
+_ABSORBED = {
+    "technologies": {"skills", "frontend", "backend"},
+    "mobile": {"mobile", "projects"},
+    "features": {"projects", "mobile"},
+    "workflow": {"projects", "mobile"},
+    "details": {"projects"},
+    "role": set(),
+    "what_did_you_do": set(),
+}
+
+_REFERENCE = re.compile(r"\b(it|that|this|there|them|those|they|one|ones)\b")
+
+
+def detect_followup(normalized, previous_intent, keyword_hits):
+    """
+    Returns the follow-up type, or None if the question should be
+    treated as a fresh question.
+    """
+
+    if not previous_intent or previous_intent in ("unknown", "greeting"):
+        return None
+
+    followup_type = next(
+        (name for name, rx in FOLLOWUP_PATTERNS if rx.search(normalized)),
+        None,
+    )
+
+    if followup_type is None:
+        return None
+
+    # Did the user clearly switch topic? ("what did you do at college")
+    new_topics = {
+        intent for intent, weight in keyword_hits.items()
+        if weight >= 1.0
+        and intent != previous_intent
+        and intent not in _ABSORBED[followup_type]
+    }
+
+    if new_topics:
+        return None
+
+    # Long questions with no reference word are usually new questions.
+    if len(normalized.split()) > 8 and not _REFERENCE.search(normalized):
+        return None
+
+    return followup_type

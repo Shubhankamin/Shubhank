@@ -121,7 +121,7 @@ def chat(request: ChatRequest):
         "intent": result["intent"],
 
         "confidence": result.get(
-            "neural_confidence"
+            "confidence"
         ),
 
         "reason": result["reason"]
